@@ -56,9 +56,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
       - name: Publish Apple targets
         shell: bash
         run: |
+          chmod +x gradlew
           ./gradlew \
             -Porg.gradle.java.installations.paths="${{ steps.jdk8.outputs.path }}" \
             clean \
