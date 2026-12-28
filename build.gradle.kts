@@ -24,7 +24,7 @@ plugins {
 }
 val rawgroup = "com.mingliqiye.exception"
 group = rawgroup
-version = "1.1.4-Final"
+version = "1.1.5-Final"
 
 repositories {
     mavenCentral()
@@ -176,6 +176,65 @@ tasks.withType<org.gradle.jvm.tasks.Jar> {
     }
 }
 
+val repoUser = System.getenv("MAVEN_REPO_USER")
+val repoPass = System.getenv("MAVEN_REPO_PASS")
+
+publishing {
+    repositories {
+        maven {
+            name = "MingliqiyeReleases"
+            url = uri("https://repository.mingliqiye.com/repository/maven-releases/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                releasesOnly()
+            }
+        }
+        maven {
+            name = "MingliqiyeSnapshots"
+            url = uri("https://repository.mingliqiye.com/repository/maven-snapshots/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                snapshotsOnly()
+            }
+        }
+        maven {
+            name = "MingliqiyeGradlePluginReleases"
+            url = uri("https://repository.mingliqiye.com/repository/gradle-plugin-releases/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                releasesOnly()
+            }
+        }
+        maven {
+            name = "MingliqiyeGradlePluginSnapshots"
+            url = uri("https://repository.mingliqiye.com/repository/gradle-plugin-snapshots/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                snapshotsOnly()
+            }
+        }
+    }
+}
+
+val gpgPrivateKey = System.getenv("GPG_PRIVATE_KEY")?.replace("\r\n", "\n")
+val gpgPassphrase: String? = System.getenv("GPG_PASSPHRASE")
+
 signing {
-    useGpgCmd()
+    if (!gpgPrivateKey.isNullOrBlank()) {
+        useInMemoryPgpKeys(gpgPrivateKey, gpgPassphrase ?: "")
+    } else {
+        useGpgCmd()
+    }
 }
